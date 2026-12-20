@@ -1,0 +1,114 @@
+{
+  "name": "15 - Contract & NDA Risk Reviewer",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "contract-risk-review",
+        "responseMode": "responseNode"
+      },
+      "id": "150000000001",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "Review this commercial contract or NDA text and return valid JSON with: risk_level (low|medium|high), counterparty, governing_law, auto_renewal (boolean), liability_cap, red_flags (array of strings), and redline_suggestions (array of strings). Cite only clauses present in the text.\n\n{{$json.body.contract_text || $json.body}}"
+      },
+      "id": "150000000002",
+      "name": "AI Contract Risk Analyzer",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1,
+      "position": [
+        280,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "YOUR_SLACK_WEBHOOK_URL",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { \"text\": \"Contract Review Complete | Risk: \" + ($json.risk_level || \"unknown\") + \" | Counterparty: \" + ($json.counterparty || \"N/A\") } }}"
+      },
+      "id": "150000000003",
+      "name": "Slack Legal Alert",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [
+        560,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { \"status\": \"reviewed\", \"report\": $('AI Contract Risk Analyzer').item.json } }}"
+      },
+      "id": "150000000004",
+      "name": "Response",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [
+        820,
+        0
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "AI Contract Risk Analyzer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Contract Risk Analyzer": {
+      "main": [
+        [
+          {
+            "node": "Slack Legal Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Slack Legal Alert": {
+      "main": [
+        [
+          {
+            "node": "Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "commercial-template-v1",
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": [
+    "business",
+    "legal",
+    "operations"
+  ]
+}
