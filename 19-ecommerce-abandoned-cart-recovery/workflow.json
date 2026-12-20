@@ -1,0 +1,220 @@
+{
+  "name": "19 - E-Commerce Abandoned Cart Recovery",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "abandoned-cart",
+        "responseMode": "lastNode"
+      },
+      "id": "190000000001",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "number": [
+            {
+              "value1": "={{Number($json.body.cart_total || 0)}}",
+              "operation": "larger",
+              "value2": 100
+            }
+          ]
+        }
+      },
+      "id": "190000000002",
+      "name": "High Value Cart Check",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        240,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "name": "offer_tier",
+              "value": "VIP_10_PERCENT_OFF",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "id": "190000000003",
+      "name": "Assign VIP Offer",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3,
+      "position": [
+        480,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "name": "offer_tier",
+              "value": "STANDARD_REMINDER",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "id": "190000000004",
+      "name": "Assign Standard Reminder",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3,
+      "position": [
+        480,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "Write a helpful, high-converting abandoned cart recovery email referencing the customer's items and offer tier. Return valid JSON with subject and body. Do not invent product specs.\n\nOffer Tier: {{$json.offer_tier}}\nCart: {{JSON.stringify($('Webhook').item.json.body)}}"
+      },
+      "id": "190000000005",
+      "name": "AI Recovery Copywriter",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1,
+      "position": [
+        740,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "YOUR_EMAIL_API_URL",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { \"to\": $('Webhook').item.json.body.customer_email, \"subject\": $json.subject, \"body\": $json.body } }}"
+      },
+      "id": "190000000006",
+      "name": "Send Recovery Email",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [
+        1000,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "YOUR_ANALYTICS_WEBHOOK_URL",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { \"event\": \"abandoned_cart_email_sent\", \"cart_total\": $('Webhook').item.json.body.cart_total } }}"
+      },
+      "id": "190000000007",
+      "name": "Log Recovery Event",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [
+        1240,
+        0
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "High Value Cart Check",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "High Value Cart Check": {
+      "main": [
+        [
+          {
+            "node": "Assign VIP Offer",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Assign Standard Reminder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Assign VIP Offer": {
+      "main": [
+        [
+          {
+            "node": "AI Recovery Copywriter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Assign Standard Reminder": {
+      "main": [
+        [
+          {
+            "node": "AI Recovery Copywriter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Recovery Copywriter": {
+      "main": [
+        [
+          {
+            "node": "Send Recovery Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Recovery Email": {
+      "main": [
+        [
+          {
+            "node": "Log Recovery Event",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "commercial-template-v1",
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": [
+    "business",
+    "ecommerce",
+    "marketing"
+  ]
+}
