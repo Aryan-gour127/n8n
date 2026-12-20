@@ -1,0 +1,142 @@
+{
+  "name": "14 - B2B Sales CRM Enrichment & Outreach",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "b2b-lead-enrichment",
+        "responseMode": "lastNode"
+      },
+      "id": "140000000001",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "=YOUR_ENRICHMENT_API_URL?domain={{$json.body.domain}}"
+      },
+      "id": "140000000002",
+      "name": "Enrich Company Data",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [
+        240,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "Using the lead and enriched company data below, write a concise, value-focused B2B outreach email (subject + body) and a 1-sentence LinkedIn note. Return valid JSON with keys: icp_fit_score (1-10), email_subject, email_body, linkedin_note. Do not invent facts.\n\nLead: {{JSON.stringify($('Webhook').item.json.body)}}\nCompany: {{JSON.stringify($json)}}"
+      },
+      "id": "140000000003",
+      "name": "AI Outreach Drafter",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1,
+      "position": [
+        500,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "YOUR_CRM_API_URL",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { \"lead\": $('Webhook').item.json.body, \"enrichment\": $('Enrich Company Data').item.json, \"outreach\": $json } }}"
+      },
+      "id": "140000000004",
+      "name": "Update CRM",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [
+        760,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "YOUR_SLACK_WEBHOOK_URL",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { \"text\": \"New enriched B2B lead (ICP Fit: \" + ($('AI Outreach Drafter').item.json.icp_fit_score || \"N/A\") + \"/10): \" + ($('Webhook').item.json.body.email || \"unknown\") } }}"
+      },
+      "id": "140000000005",
+      "name": "Slack Sales Alert",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [
+        1020,
+        0
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Enrich Company Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enrich Company Data": {
+      "main": [
+        [
+          {
+            "node": "AI Outreach Drafter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Outreach Drafter": {
+      "main": [
+        [
+          {
+            "node": "Update CRM",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update CRM": {
+      "main": [
+        [
+          {
+            "node": "Slack Sales Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "commercial-template-v1",
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": [
+    "business",
+    "sales",
+    "crm"
+  ]
+}
