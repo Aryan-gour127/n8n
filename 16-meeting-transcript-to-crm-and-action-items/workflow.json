@@ -1,0 +1,150 @@
+{
+  "name": "16 - Meeting Transcript to CRM & Action Items",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "meeting-transcript-sync",
+        "responseMode": "lastNode"
+      },
+      "id": "160000000001",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "Summarize this business meeting transcript into valid JSON with keys: executive_summary, deal_sentiment (positive|neutral|at_risk), client_objections (array), decisions (array), and action_items (array of {task, owner, due_date}). Do not invent facts.\n\n{{$json.body.transcript || $json.body}}"
+      },
+      "id": "160000000002",
+      "name": "AI Meeting Summarizer",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1,
+      "position": [
+        260,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "YOUR_CRM_DEAL_API_URL",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { \"deal_id\": $('Webhook').item.json.body.deal_id, \"summary\": $json.executive_summary, \"sentiment\": $json.deal_sentiment } }}"
+      },
+      "id": "160000000003",
+      "name": "Update CRM Deal Notes",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [
+        540,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "YOUR_PM_TASKS_WEBHOOK_URL",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { \"action_items\": $('AI Meeting Summarizer').item.json.action_items } }}"
+      },
+      "id": "160000000004",
+      "name": "Create PM Tasks",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [
+        540,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "YOUR_SLACK_WEBHOOK_URL",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { \"text\": \"Meeting Recap: \" + ($('AI Meeting Summarizer').item.json.executive_summary || \"Summary ready\") } }}"
+      },
+      "id": "160000000005",
+      "name": "Slack Recap",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [
+        820,
+        0
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "AI Meeting Summarizer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Meeting Summarizer": {
+      "main": [
+        [
+          {
+            "node": "Update CRM Deal Notes",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Create PM Tasks",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update CRM Deal Notes": {
+      "main": [
+        [
+          {
+            "node": "Slack Recap",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create PM Tasks": {
+      "main": [
+        [
+          {
+            "node": "Slack Recap",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "commercial-template-v1",
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": [
+    "business",
+    "sales",
+    "productivity"
+  ]
+}
