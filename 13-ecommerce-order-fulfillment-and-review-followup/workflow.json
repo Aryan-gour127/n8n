@@ -1,0 +1,164 @@
+{
+  "name": "13 - E-Commerce Order Fulfillment & Review Follow-Up",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "order-fulfilled",
+        "responseMode": "lastNode"
+      },
+      "id": "130000000001",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "name": "customer_name",
+              "value": "={{$json.body.customer_name || 'Valued Customer'}}",
+              "type": "string"
+            },
+            {
+              "name": "customer_email",
+              "value": "={{$json.body.customer_email}}",
+              "type": "string"
+            },
+            {
+              "name": "order_id",
+              "value": "={{$json.body.order_id}}",
+              "type": "string"
+            },
+            {
+              "name": "items",
+              "value": "={{JSON.stringify($json.body.items || [])}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "id": "130000000002",
+      "name": "Format Order Data",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3,
+      "position": [
+        240,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "Write a concise, friendly post-delivery email thanking the customer for their order and inviting them to leave an honest review. Return JSON with subject and body.\n\nCustomer: {{$json.customer_name}}\nOrder ID: {{$json.order_id}}\nItems: {{$json.items}}"
+      },
+      "id": "130000000003",
+      "name": "AI Personalized Follow-Up",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1,
+      "position": [
+        500,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "YOUR_EMAIL_API_URL",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { \"to\": $('Format Order Data').item.json.customer_email, \"subject\": $json.subject, \"body\": $json.body } }}"
+      },
+      "id": "130000000004",
+      "name": "Send Email",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [
+        760,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "YOUR_CRM_WEBHOOK_URL",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { \"event\": \"review_followup_sent\", \"order_id\": $('Format Order Data').item.json.order_id, \"customer_email\": $('Format Order Data').item.json.customer_email } }}"
+      },
+      "id": "130000000005",
+      "name": "Log to CRM",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [
+        1020,
+        0
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Format Order Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Order Data": {
+      "main": [
+        [
+          {
+            "node": "AI Personalized Follow-Up",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Personalized Follow-Up": {
+      "main": [
+        [
+          {
+            "node": "Send Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Email": {
+      "main": [
+        [
+          {
+            "node": "Log to CRM",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "commercial-template-v1",
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": [
+    "business",
+    "ecommerce",
+    "retention"
+  ]
+}
