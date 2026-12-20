@@ -1,0 +1,196 @@
+{
+  "name": "20 - Executive KPI & Revenue Digest",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "weeksInterval": 1
+            }
+          ]
+        }
+      },
+      "id": "200000000001",
+      "name": "Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "YOUR_BILLING_KPI_API_URL"
+      },
+      "id": "200000000002",
+      "name": "Fetch Revenue KPIs",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [
+        240,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "YOUR_CRM_PIPELINE_API_URL"
+      },
+      "id": "200000000003",
+      "name": "Fetch CRM Pipeline",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [
+        240,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineAll"
+      },
+      "id": "200000000004",
+      "name": "Merge Metrics",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 2,
+      "position": [
+        500,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "Generate a concise weekly executive KPI briefing from these revenue and CRM pipeline metrics. Return valid JSON with: headline, key_wins (array), risks_or_anomalies (array), and recommended_actions (array). Only cite numbers present in the input.\n\n{{JSON.stringify($json)}}"
+      },
+      "id": "200000000005",
+      "name": "AI Executive Briefing",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1,
+      "position": [
+        760,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "YOUR_SLACK_WEBHOOK_URL",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { \"text\": \"Weekly Executive KPI Digest: \" + ($json.headline || \"Briefing ready\") } }}"
+      },
+      "id": "200000000006",
+      "name": "Slack Leadership Digest",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [
+        1020,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "YOUR_EMAIL_API_URL",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { \"to\": \"YOUR_LEADERSHIP_EMAIL\", \"subject\": \"Weekly Executive KPI & Revenue Digest\", \"body\": JSON.stringify($('AI Executive Briefing').item.json, null, 2) } }}"
+      },
+      "id": "200000000007",
+      "name": "Email Stakeholders",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [
+        1020,
+        100
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Fetch Revenue KPIs",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Fetch CRM Pipeline",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Revenue KPIs": {
+      "main": [
+        [
+          {
+            "node": "Merge Metrics",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch CRM Pipeline": {
+      "main": [
+        [
+          {
+            "node": "Merge Metrics",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge Metrics": {
+      "main": [
+        [
+          {
+            "node": "AI Executive Briefing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Executive Briefing": {
+      "main": [
+        [
+          {
+            "node": "Slack Leadership Digest",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Email Stakeholders",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "commercial-template-v1",
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": [
+    "business",
+    "analytics",
+    "executive"
+  ]
+}
