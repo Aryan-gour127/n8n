@@ -1,0 +1,157 @@
+{
+  "name": "25 - Gemini Automated PR & Code Review Assistant",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "gemini-pr-review",
+        "responseMode": "lastNode"
+      },
+      "id": "250000000001",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-2.5-flash",
+        "options": {
+          "temperature": 0.1
+        }
+      },
+      "id": "250000000002",
+      "name": "Google Gemini Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        260,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "Review this Pull Request diff for bugs, security vulnerabilities, and maintainability issues. Return valid JSON with: risk_level (low|medium|high), review_summary, security_findings (array), bug_risks (array), and suggestions (array). Only reference code present in the diff.\n\nRepo: {{$json.body.repo}}\nPR #{{$json.body.pr_number}}\nDiff:\n{{$json.body.diff}}"
+      },
+      "id": "250000000003",
+      "name": "Gemini PR Reviewer",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1,
+      "position": [
+        260,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.github.com/repos/{{$('Webhook').item.json.body.repo}}/issues/{{$('Webhook').item.json.body.pr_number}}/comments",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer YOUR_GITHUB_TOKEN"
+            },
+            {
+              "name": "Accept",
+              "value": "application/vnd.github+json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { \"body\": \"## Gemini PR Review (Risk: \" + ($json.risk_level || \"unknown\") + \")\\n\\n\" + ($json.review_summary || \"Review completed.\") } }}"
+      },
+      "id": "250000000004",
+      "name": "Post GitHub PR Comment",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [
+        540,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "YOUR_SLACK_WEBHOOK_URL",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { \"text\": \"Gemini reviewed PR #\" + $('Webhook').item.json.body.pr_number + \" in \" + $('Webhook').item.json.body.repo + \" (Risk: \" + ($('Gemini PR Reviewer').item.json.risk_level || \"unknown\") + \")\" } }}"
+      },
+      "id": "250000000005",
+      "name": "Slack Engineering Alert",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [
+        800,
+        0
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Gemini PR Reviewer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Gemini PR Reviewer",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini PR Reviewer": {
+      "main": [
+        [
+          {
+            "node": "Post GitHub PR Comment",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Post GitHub PR Comment": {
+      "main": [
+        [
+          {
+            "node": "Slack Engineering Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "gemini-template-v1",
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": [
+    "gemini",
+    "engineering",
+    "devtools"
+  ]
+}
