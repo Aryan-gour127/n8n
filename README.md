@@ -27,6 +27,44 @@ Whether you're learning n8n, exploring AI agents, or building your first automat
 
 ---
 
+## 🏢 Commercial & Business Workflows (11–20)
+
+| #  | Workflow                                      | What it does                                               | Business Guide |
+| -- | --------------------------------------------- | ---------------------------------------------------------- | -------------- |
+| 11 | 🧾 **Invoice Processing & Accounting Sync**   | Extracts invoice line items & routes high-value approvals  | [Guide](11-invoice-processing-and-accounting-sync/BUSINESS_GUIDE.md) |
+| 12 | 🎫 **Customer Support Ticket Triage**         | Classifies tickets, escalates P1s & drafts replies         | [Guide](12-customer-support-ticket-triage-and-routing/BUSINESS_GUIDE.md) |
+| 13 | 📦 **E-Commerce Order & Review Follow-Up**    | Sends personalized post-delivery review requests           | [Guide](13-ecommerce-order-fulfillment-and-review-followup/BUSINESS_GUIDE.md) |
+| 14 | 🤝 **B2B Sales CRM Enrichment & Outreach**    | Enriches leads & drafts tailored B2B outreach              | [Guide](14-b2b-sales-crm-enrichment-and-outreach/BUSINESS_GUIDE.md) |
+| 15 | ⚖️ **Contract & NDA Risk Reviewer**           | Flags risky clauses & posts legal briefs to Slack          | [Guide](15-contract-and-nda-risk-reviewer/BUSINESS_GUIDE.md) |
+| 16 | 📝 **Meeting Transcript to CRM & Tasks**      | Converts call transcripts into CRM notes & PM tasks        | [Guide](16-meeting-transcript-to-crm-and-action-items/BUSINESS_GUIDE.md) |
+| 17 | 📊 **Competitor Pricing & Market Monitor**    | Tracks competitor pricing tiers on a weekly schedule       | [Guide](17-competitor-pricing-and-market-monitor/BUSINESS_GUIDE.md) |
+| 18 | 👋 **Employee Onboarding Automation**         | Generates 30-60-90 plans, IT tickets & welcome emails      | [Guide](18-employee-onboarding-automation/BUSINESS_GUIDE.md) |
+| 19 | 🛒 **E-Commerce Abandoned Cart Recovery**     | Segments high-value carts & sends recovery emails          | [Guide](19-ecommerce-abandoned-cart-recovery/BUSINESS_GUIDE.md) |
+| 20 | 📈 **Executive KPI & Revenue Digest**         | Delivers weekly Stripe + CRM briefings to leadership       | [Guide](20-executive-kpi-and-revenue-digest/BUSINESS_GUIDE.md) |
+
+---
+
+## ✨ Google Gemini Automation Workflows (21–25)
+
+| #  | Workflow                                      | What it does                                               | Business Guide |
+| -- | --------------------------------------------- | ---------------------------------------------------------- | -------------- |
+| 21 | 🧾 **Gemini Multimodal Image & Receipt OCR**  | Extracts receipt totals & syncs expense trackers           | [Guide](21-gemini-multimodal-image-and-receipt-ocr/BUSINESS_GUIDE.md) |
+| 22 | 🎬 **Gemini Video Script Repurposer**         | Turns transcripts into LinkedIn, X, and newsletter copy    | [Guide](22-gemini-youtube-and-video-script-repurposer/BUSINESS_GUIDE.md) |
+| 23 | 💬 **Gemini Feedback Sentiment & Theme Miner**| Mines daily reviews for bugs, feature requests & churn     | [Guide](23-gemini-customer-feedback-sentiment-and-theme-miner/BUSINESS_GUIDE.md) |
+| 24 | 📚 **Gemini Knowledge Base Q&A Assistant**    | Answers questions from docs & escalates low-confidence     | [Guide](24-gemini-knowledge-base-qa-and-doc-assistant/BUSINESS_GUIDE.md) |
+| 25 | 🔍 **Gemini Automated PR & Code Reviewer**    | Reviews GitHub PR diffs & posts structured feedback        | [Guide](25-gemini-automated-pr-and-code-review-assistant/BUSINESS_GUIDE.md) |
+
+---
+
+## 🏛️ Organization & Enterprise Guides
+
+- [01 — Deployment & Hosting Guide](docs/01-deployment-and-hosting-guide.md)
+- [02 — Credentials, Security & Governance](docs/02-credentials-and-security-governance.md)
+- [03 — Customizing for Your Tech Stack](docs/03-customizing-for-your-tech-stack.md)
+- [04 — Testing, Monitoring & Error Handling](docs/04-testing-monitoring-and-error-handling.md)
+
+---
+
 ## 📂 Repository Structure
 
 ```text
