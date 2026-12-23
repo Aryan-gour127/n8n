@@ -1,26 +1,24 @@
-# Business Adoption Guide — 18: Employee Onboarding Automation
+# Business Guide — 18: Employee Onboarding Automation
 
-## Who Should Use This
-- **HR & People Ops Teams** standardizing Day-1 readiness
-- **IT & Security Admins** automating hardware/SaaS provisioning tickets
-- **Engineering & Sales Managers** generating 30-60-90 day ramp plans
+## Best For
+HR, People Ops, and IT teams automating new-hire checklists, IT requests, and welcome emails.
 
-## Sample Input Payload (`POST /webhook/new-hire-onboarding`)
+## How It Works
+1. **Webhook** receives `POST /webhook/new-hire-onboarding` (`name`, `email`, `role`, `start_date`).
+2. **AI Onboarding Planner** generates `welcome_email_subject`, `welcome_email_body`, `it_access_recommendations`, and `onboarding_checklist`.
+3. In parallel, **Notify IT Provisioning** alerts IT on Slack and **Create HR Onboarding Tasks** sends the checklist.
+4. **Send Welcome Email** sends the welcome email to `body.email`.
+
+## Quick Setup
+1. Attach your Chat Model credential to **AI Onboarding Planner**.
+2. Replace `YOUR_IT_SLACK_WEBHOOK_URL`, `YOUR_PM_TASKS_WEBHOOK_URL`, and `YOUR_EMAIL_API_URL`.
+
+## Test Payload
 ```json
 {
   "name": "Jordan Lee",
   "email": "jordan.lee@yourcompany.com",
   "role": "Senior Backend Engineer",
-  "department": "Engineering",
   "start_date": "2027-01-11"
 }
 ```
-
-## Configuration for Your Organization
-1. **HRIS Trigger**: Connect webhooks from BambooHR, Gusto, Rippling, Workday, or HiBob.
-2. **IT Provisioning**: Point `Notify IT Provisioning` to `#it-onboarding` or your Jira Service Management / Okta provisioning webhook.
-3. **Welcome Email**: Replace `YOUR_EMAIL_API_URL` with your corporate Gmail / Microsoft 365 / SendGrid integration.
-
-## Governance & Controls
-- Never auto-provision admin privileges without IT manager sign-off.
-- Keep employee personal details (home address, compensation) out of LLM prompts.
