@@ -1,16 +1,16 @@
-# Business Adoption Guide — 23: Gemini Customer Feedback Sentiment & Theme Miner
+# Business Guide — 23: Gemini Customer Feedback Sentiment & Theme Miner
 
-## Who Should Use This
-- **Product Management Teams** prioritizing roadmap items from user reviews
-- **Customer Success & CX Leaders** spotting early churn signals in NPS surveys
-- **Multi-Location Retail & Hospitality** aggregating daily customer reviews
+## Best For
+Product and CX teams summarizing daily customer reviews, NPS responses, and feature requests.
 
-## Configuration for Your Organization
-1. **Feedback Source**: Point `Fetch Customer Feedback` to Typeform, Delighted, Trustpilot, G2, or your internal survey database.
-2. **Gemini Credential**: Attach your Google Gemini API key to `Google Gemini Chat Model`.
-3. **Batch Size**: If you receive >500 reviews/day, add a `Split In Batches` node before `Gemini Feedback Miner`.
-4. **Slack Digest**: Route `Slack Product Digest` to `#product-feedback` or `#cx-insights`.
+## How It Works
+1. **Schedule Trigger** runs daily (`daysInterval: 1`).
+2. **Fetch Customer Feedback** pulls recent feedback from `YOUR_FEEDBACK_API_URL`.
+3. **Gemini Feedback Miner** (powered by **Google Gemini Chat Model**, `models/gemini-2.5-flash`) extracts `overall_sentiment`, `sentiment_breakdown`, `top_feature_requests`, `bug_clusters`, and `urgent_churn_signals`.
+4. **Slack Product Digest** posts the sentiment summary to Slack.
 
-## Governance & Controls
-- Anonymize customer names and emails before sending survey text to Gemini.
-- Archive daily JSON outputs to a warehouse (BigQuery/Snowflake/PostgreSQL) for quarterly trend charts.
+## Quick Setup
+1. Replace `YOUR_FEEDBACK_API_URL` in **Fetch Customer Feedback**.
+2. Add your Google Gemini API key to **Google Gemini Chat Model**.
+3. Replace `YOUR_SLACK_WEBHOOK_URL` in **Slack Product Digest**.
+4. Remove or mask customer names and emails before sending feedback to Gemini.
