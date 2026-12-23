@@ -1,27 +1,26 @@
-# Business Adoption Guide — 13: E-Commerce Order Fulfillment & Review Follow-Up
+# Business Guide — 13: E-Commerce Order Fulfillment & Review Follow-Up
 
-## Who Should Use This
-- **DTC & Shopify Brands** increasing verified product reviews
-- **Wholesale & B2B Distributors** confirming delivery satisfaction
-- **Subscription Box Businesses** reducing early churn
+## Best For
+Online stores sending personalized thank-you and review request emails after fulfillment.
 
-## Sample Input Payload (`POST /webhook/order-fulfilled`)
+## How It Works
+1. **Webhook** receives `POST /webhook/order-fulfilled`.
+2. **Format Order Data** reads `customer_name`, `customer_email`, `order_id`, and `items` from `$json.body`.
+3. **AI Personalized Follow-Up** writes a JSON email (`subject`, `body`).
+4. **Send Email** sends the email, and **Log to CRM** records `review_followup_sent`.
+
+## Quick Setup
+1. Attach your Chat Model credential to **AI Personalized Follow-Up**.
+2. Replace `YOUR_EMAIL_API_URL` in **Send Email**.
+3. Replace `YOUR_CRM_WEBHOOK_URL` in **Log to CRM**.
+4. *(Optional)* Add a **Wait** node after **Webhook** if you want to delay the email until delivery.
+
+## Test Payload
 ```json
 {
   "customer_name": "Priya Sharma",
   "customer_email": "priya@example.com",
   "order_id": "ORD-90214",
-  "items": [
-    { "name": "Ergonomic Desk Lamp", "qty": 1 }
-  ]
+  "items": [{ "name": "Ergonomic Desk Lamp", "qty": 1 }]
 }
 ```
-
-## Configuration for Your Organization
-1. **Delay Window**: Insert an n8n **Wait** node (e.g., 3–5 days) after `Webhook` if your fulfillment event fires at shipment rather than delivery.
-2. **Email Provider**: Point `Send Email` to Postmark, SendGrid, Klaviyo, or Gmail/SMTP.
-3. **CRM Logging**: Connect `Log to CRM` to HubSpot, Klaviyo, or Shopify customer metafields.
-
-## Governance & Controls
-- Check customer marketing opt-in status before sending promotional review incentives.
-- Include a one-click unsubscribe link in the email footer for CAN-SPAM / GDPR compliance.
