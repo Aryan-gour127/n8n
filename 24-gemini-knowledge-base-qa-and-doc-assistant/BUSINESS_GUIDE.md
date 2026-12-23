@@ -1,11 +1,20 @@
-# Business Adoption Guide — 24: Gemini Knowledge Base Q&A & Doc Assistant
+# Business Guide — 24: Gemini Knowledge Base Q&A & Doc Assistant
 
-## Who Should Use This
-- **Internal IT, HR & Ops Helpdesks** answering employee policy questions
-- **SaaS Support Teams** deflecting repetitive Tier-1 documentation questions
-- **Universities, Non-Profits & Member Organizations** powering grounded FAQ bots
+## Best For
+Internal IT/HR helpdesks and customer support teams answering questions strictly from company docs.
 
-## Sample Input Payload (`POST /webhook/gemini-kb-qa`)
+## How It Works
+1. **Webhook** receives `POST /webhook/gemini-kb-qa` with `body.question` and `body.context_docs`.
+2. **Gemini Grounded QA** (powered by **Google Gemini Chat Model**, `models/gemini-2.5-flash`) returns `answer`, `citations`, and `confidence` (`high|medium|low`).
+3. **Low Confidence Check** checks if `confidence == "low"`:
+   - **True**: Sends **Slack Human Escalation** → **Response**.
+   - **False**: Goes directly to **Response**.
+
+## Quick Setup
+1. Add your Google Gemini API key to **Google Gemini Chat Model**.
+2. Replace `YOUR_SLACK_WEBHOOK_URL` in **Slack Human Escalation**.
+
+## Test Payload
 ```json
 {
   "question": "What is our travel meal per-diem limit?",
@@ -14,12 +23,3 @@
   ]
 }
 ```
-
-## Configuration for Your Organization
-1. **Gemini Credential**: Attach your Google Gemini API credential to `Google Gemini Chat Model`.
-2. **Retrieval Step**: Before `Gemini Grounded QA`, add a Notion, Confluence, Google Drive, or Vector Store search node to populate `context_docs`.
-3. **Escalation Channel**: Point `Slack Human Escalation` to `#ask-ops` or `#it-help`.
-
-## Governance & Controls
-- Keep `temperature` at `0.1` to prevent hallucinated policies.
-- Monitor low-confidence escalations weekly to identify missing documentation.
