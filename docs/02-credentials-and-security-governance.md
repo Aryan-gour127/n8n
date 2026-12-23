@@ -1,43 +1,22 @@
-# 02 — Credentials, Security & Governance
+# 02 — Credentials & Security
 
-Commercial automation often processes invoices, customer PII, contracts, and internal metrics. Follow these security practices before activating any template in production.
+Simple rules to keep your business data safe when using these templates.
 
----
+## 1. Replace All Placeholders Safely
 
-## 1. Never Hardcode Secrets in `workflow.json`
+Templates use placeholders like `YOUR_SLACK_WEBHOOK_URL` or `YOUR_GITHUB_TOKEN`.
+- Put real API keys and tokens in **n8n Credentials** (never commit real keys to Git).
 
-All templates in this repository use placeholders such as:
-- `YOUR_SLACK_WEBHOOK_URL`
-- `YOUR_GITHUB_TOKEN`
-- `YOUR_CRM_API_URL`
+## 2. Protect Webhook URLs
 
-In production:
-1. Store API keys and OAuth tokens inside **n8n Credentials** (encrypted at rest using `N8N_ENCRYPTION_KEY`).
-2. Never commit exported workflows containing real tokens or webhook URLs back into public repositories.
+Templates `11`–`16`, `18`, `19`, `21`, `22`, `24`, and `25` use **Webhook** triggers.
+- Turn on **Header Auth** or **Basic Auth** on the **Webhook** node before going live so random callers cannot trigger your workflow.
 
----
+## 3. Keep Sensitive Data Out of Prompts
 
-## 2. Securing Webhook Triggers
+- Do not send passwords, credit card numbers, or unnecessary personal data (PII) to an AI node.
+- For legal, HR, or financial workflows (`11`, `15`, `18`), use an enterprise LLM plan (e.g., Google Gemini paid/Vertex AI, OpenAI Enterprise) that does not train on your data.
 
-Many business templates (`11`, `12`, `13`, `14`, `15`, `16`, `18`, `19`, `21`, `22`, `24`, `25`) use **Webhook** triggers.
+## 4. Keep a Human in the Loop
 
-To prevent unauthorized callers from triggering workflows:
-- Enable **Header Auth** or **Basic Auth** on the n8n Webhook node.
-- For GitHub, Stripe, or Shopify webhooks, verify the **HMAC signature** header before processing.
-- Restrict webhook ingress at your reverse proxy / WAF by IP allowlist where possible.
-
----
-
-## 3. Data Privacy, PII & LLM Usage
-
-- **Data Minimization**: Only send fields required for the AI task (e.g., strip SSNs, card numbers, or raw passwords before calling an LLM).
-- **Enterprise LLM Agreements**: Use enterprise API tiers (Google Cloud Vertex AI / Gemini API paid tier, OpenAI Enterprise, or self-hosted models) so customer data is not used for model training.
-- **Legal & Compliance**: For templates like `15 - Contract & NDA Risk Reviewer` or `18 - Employee Onboarding Automation`, ensure human-in-the-loop review before final actions.
-
----
-
-## 4. Role-Based Access & Auditability
-
-- Separate **Staging** and **Production** n8n instances or projects.
-- Restrict credential edit permissions to DevOps/IT admins.
-- Enable n8n execution logging and forward logs to your SIEM/monitoring stack if required by SOC 2 / ISO 27001 policies.
+- Use AI outputs as drafts or triage suggestions first (for example in `12` Support Triage, `14` Sales Outreach, `15` Contract Review, and `25` PR Review) before auto-sending or auto-approving.
