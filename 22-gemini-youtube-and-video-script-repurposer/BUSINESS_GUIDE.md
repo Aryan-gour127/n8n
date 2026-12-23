@@ -1,23 +1,21 @@
-# Business Adoption Guide — 22: Gemini YouTube & Video Script Repurposer
+# Business Guide — 22: Gemini YouTube & Video Script Repurposer
 
-## Who Should Use This
-- **B2B Marketing & Demand-Gen Teams** turning webinars into social campaigns
-- **Media Companies & Agencies** scaling multi-channel client content
-- **Developer Relations & Founder-Led Brands** repurposing product demos
+## Best For
+Marketing teams, agencies, and creators turning video transcripts into multi-platform posts.
 
-## Sample Input Payload (`POST /webhook/gemini-video-repurpose`)
+## How It Works
+1. **Webhook** receives `POST /webhook/gemini-video-repurpose` with `body.title` and `body.transcript`.
+2. **Gemini Content Repurposer** (powered by **Google Gemini Chat Model**, `models/gemini-2.5-flash`) generates `linkedin_post`, `x_thread`, `newsletter_blurb`, and `short_video_hook`.
+3. **Send to Social Scheduler** pushes the drafts to your scheduler, and **Response** returns the assets.
+
+## Quick Setup
+1. Add your Google Gemini API key to **Google Gemini Chat Model**.
+2. Replace `YOUR_SOCIAL_SCHEDULER_WEBHOOK_URL` in **Send to Social Scheduler**.
+
+## Test Payload
 ```json
 {
-  "title": "Q1 Product Launch Walkthrough",
-  "transcript": "Today we are launching automated invoice reconciliation, cutting month-end close time by 60%..."
+  "title": "Q1 Product Launch",
+  "transcript": "Today we are launching automated invoice reconciliation, cutting month-end close time by 60%."
 }
 ```
-
-## Configuration for Your Organization
-1. **Gemini Credential**: Configure your Google Gemini API credential on `Google Gemini Chat Model`.
-2. **Brand Voice**: Add your company's tone, forbidden buzzwords, and CTA links to `Gemini Content Repurposer`.
-3. **Publishing**: Connect `Send to Social Scheduler` to Buffer, Hootsuite, Typefully, or Sprout Social.
-
-## Governance & Controls
-- Route generated posts to a marketing review queue before auto-publishing on official company accounts.
-- Verify any statistics or customer claims mentioned in the generated copy.
