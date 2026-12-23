@@ -1,29 +1,15 @@
-# 01 — Deployment & Hosting Guide for Businesses and Organizations
+# 01 — Deployment & Hosting Guide
 
-This guide explains how any business, agency, SaaS team, or organization can deploy and run the n8n templates in this repository reliably in production.
+How to run these n8n templates for your business or organization.
 
----
+## 1. Pick a Hosting Option
 
-## 1. Choose Your Hosting Model
+- **n8n Cloud**: Easiest setup. No servers to manage, built-in HTTPS and upgrades.
+- **Self-Hosted (Docker)**: Best for data privacy and unlimited runs on your own server.
 
-| Option | Best For | Pros | Considerations |
-|---|---|---|---|
-| **n8n Cloud** | Small–Mid businesses, non-ops teams | Zero server maintenance, managed SSL, automatic upgrades | Execution-based pricing; data resides in n8n Cloud regions |
-| **Self-Hosted Docker (Single Node)** | Agencies, startups, internal IT | Full data residency, unlimited executions, custom packages | Requires VPS/VM management and backups |
-| **Self-Hosted Queue Mode (Redis + Workers)** | High-volume enterprises | Horizontal scaling, isolated webhook & worker processes | Requires Redis, PostgreSQL, and container orchestration |
+## 2. Simple Docker Setup (Production)
 
----
-
-## 2. Recommended Production Stack (Self-Hosted)
-
-For commercial workloads, avoid SQLite in production. Use:
-
-- **Database**: PostgreSQL 15+
-- **Reverse Proxy**: Caddy, Nginx, or Traefik with TLS (HTTPS)
-- **Queue Backend** (for high concurrency): Redis
-- **Secrets Management**: Environment variables injected via Docker Secrets, AWS Secrets Manager, or Vault
-
-### Minimal `docker-compose.yml` Example
+Use PostgreSQL instead of SQLite for reliability:
 
 ```yaml
 services:
@@ -42,25 +28,17 @@ services:
       - DB_POSTGRESDB_USER=n8n
       - DB_POSTGRESDB_PASSWORD=${POSTGRES_PASSWORD}
       - N8N_ENCRYPTION_KEY=${N8N_ENCRYPTION_KEY}
-      - EXECUTIONS_DATA_PRUNE=true
-      - EXECUTIONS_DATA_MAX_AGE=168
     volumes:
       - n8n_data:/home/node/.n8n
 ```
 
----
+## 3. Import Any Template
 
-## 3. Importing a Template
+1. Open n8n → **Workflows** → **Import from File**.
+2. Choose `workflow.json` from any folder (`01`–`25`).
+3. Keep it **Inactive** until you add credentials and test it once manually.
 
-1. Open your n8n workspace (**Workflows → Import from File**).
-2. Select `workflow.json` from any template folder (`01`–`25`).
-3. Keep the workflow **Inactive** until all credentials, URLs, and test payloads are verified.
-4. Tag workflows by department (e.g., `finance`, `sales`, `hr`, `support`) for governance.
+## 4. Backups
 
----
-
-## 4. Backup & Disaster Recovery
-
-- Back up the **PostgreSQL database** daily.
-- Back up `N8N_ENCRYPTION_KEY` in a secure password/secret vault — without it, stored credentials cannot be decrypted.
-- Export production workflows to Git regularly so changes are version-controlled.
+- Back up your PostgreSQL database daily.
+- Save `N8N_ENCRYPTION_KEY` in a password manager or secret vault (required to decrypt saved credentials).
