@@ -1,23 +1,22 @@
-# Business Adoption Guide — 16: Meeting Transcript to CRM & Action Items
+# Business Guide — 16: Meeting Transcript to CRM & Action Items
 
-## Who Should Use This
-- **Account Executives & Customer Success Managers** eliminating manual CRM note-taking
-- **Project & Delivery Managers** turning client calls into tracked tasks
-- **Consulting Firms** standardizing post-meeting recaps
+## Best For
+Sales, account management, and delivery teams turning call transcripts into CRM notes and tasks.
 
-## Sample Input Payload (`POST /webhook/meeting-transcript-sync`)
+## How It Works
+1. **Webhook** receives `POST /webhook/meeting-transcript-sync` with `body.deal_id` and `body.transcript`.
+2. **AI Meeting Summarizer** extracts `executive_summary`, `deal_sentiment`, `client_objections`, `decisions`, and `action_items`.
+3. In parallel, **Update CRM Deal Notes** logs the summary/sentiment and **Create PM Tasks** sends `action_items`.
+4. **Slack Recap** posts the summary to Slack.
+
+## Quick Setup
+1. Attach your Chat Model credential to **AI Meeting Summarizer**.
+2. Replace `YOUR_CRM_DEAL_API_URL`, `YOUR_PM_TASKS_WEBHOOK_URL`, and `YOUR_SLACK_WEBHOOK_URL`.
+
+## Test Payload
 ```json
 {
   "deal_id": "DEAL-4491",
-  "transcript": "AE: Thanks for joining. Client: We need SSO and SOC 2 before Q1. Let's schedule a security review with our CISO next Tuesday."
+  "transcript": "Client: We need SSO before Q1. Let's schedule a security review next Tuesday."
 }
 ```
-
-## Configuration for Your Organization
-1. **Transcript Source**: Connect webhooks from Zoom, Google Meet, Microsoft Teams, Gong, or Fireflies.ai.
-2. **CRM Deal Update**: Replace `YOUR_CRM_DEAL_API_URL` with HubSpot Deals, Salesforce Opportunities, or Pipedrive.
-3. **Task Management**: Point `Create PM Tasks` to Linear, Jira, Asana, or ClickUp.
-
-## Governance & Controls
-- Ensure meeting participants are notified when calls are recorded and transcribed.
-- Restrict access to sensitive deal-risk alerts in Slack.
