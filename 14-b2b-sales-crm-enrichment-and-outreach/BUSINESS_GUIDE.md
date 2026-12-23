@@ -1,25 +1,24 @@
-# Business Adoption Guide — 14: B2B Sales CRM Enrichment & Outreach
+# Business Guide — 14: B2B Sales CRM Enrichment & Outreach
 
-## Who Should Use This
-- **B2B SaaS Sales & SDR Teams** automating inbound lead research
-- **Agencies & Consultancies** qualifying inbound RFP/contact form leads
-- **RevOps Teams** keeping CRM firmographics clean
+## Best For
+B2B sales teams enriching new inbound leads and drafting outreach.
 
-## Sample Input Payload (`POST /webhook/b2b-lead-enrichment`)
+## How It Works
+1. **Webhook** receives `POST /webhook/b2b-lead-enrichment` with `body.domain` and `body.email`.
+2. **Enrich Company Data** calls `YOUR_ENRICHMENT_API_URL?domain={{$json.body.domain}}`.
+3. **AI Outreach Drafter** returns `icp_fit_score`, `email_subject`, `email_body`, and `linkedin_note`.
+4. **Update CRM** saves the lead, enrichment, and outreach, then **Slack Sales Alert** notifies your team.
+
+## Quick Setup
+1. Replace `YOUR_ENRICHMENT_API_URL` in **Enrich Company Data**.
+2. Attach your Chat Model credential to **AI Outreach Drafter**.
+3. Replace `YOUR_CRM_API_URL` in **Update CRM** and `YOUR_SLACK_WEBHOOK_URL` in **Slack Sales Alert**.
+
+## Test Payload
 ```json
 {
   "name": "Alex Rivera",
   "email": "alex@northstarlogistics.io",
-  "domain": "northstarlogistics.io",
-  "source": "pricing_page_form"
+  "domain": "northstarlogistics.io"
 }
 ```
-
-## Configuration for Your Organization
-1. **Enrichment Provider**: Replace `YOUR_ENRICHMENT_API_URL` with Clearbit, Apollo.io, People Data Labs, or HubSpot Breeze.
-2. **ICP Scoring**: Update the `AI Outreach Drafter` prompt with your target industries, employee headcount, and value proposition.
-3. **CRM & Slack**: Wire `Update CRM` to Salesforce/HubSpot/Pipedrive and `Slack Sales Alert` to `#inbound-leads`.
-
-## Governance & Controls
-- Route generated outreach to Slack for SDR approval before sending automated emails.
-- Respect regional B2B outreach regulations (GDPR legitimate interest / CAN-SPAM).
