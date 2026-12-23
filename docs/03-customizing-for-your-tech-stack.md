@@ -1,33 +1,19 @@
-# 03 — Customizing Templates for Your Organization's Tech Stack
+# 03 — Customizing for Your Tools
 
-Every organization uses a different mix of CRM, ERP, helpdesk, and messaging tools. These templates use standard HTTP Request and LangChain nodes so you can swap integrations in minutes.
+Every template uses standard n8n nodes so you can connect your company's existing apps in minutes.
 
----
+## 1. Swap Placeholder URLs
 
-## 1. Replacing Placeholder Webhooks & APIs
-
-| Placeholder in Templates | Common Business Replacements |
+| Placeholder | Replace With |
 |---|---|
-| `YOUR_SLACK_WEBHOOK_URL` | Slack Incoming Webhook, Microsoft Teams Workflow Webhook, Discord Webhook |
-| `YOUR_EMAIL_API_URL` | SendGrid, Postmark, Amazon SES, Resend, or native Gmail / Microsoft Outlook nodes |
-| `YOUR_CRM_API_URL` | HubSpot, Salesforce, Pipedrive, Zoho CRM, Attio |
-| `YOUR_ACCOUNTING_API_URL` | QuickBooks Online, Xero, NetSuite, Zoho Books, Google Sheets |
-| `YOUR_HELPDESK_API_URL` | Zendesk, Intercom, Freshdesk, Help Scout, Jira Service Management |
-| `YOUR_PM_TASKS_WEBHOOK_URL` | Linear, Jira, Asana, ClickUp, Monday.com, Notion |
+| `YOUR_SLACK_WEBHOOK_URL` | Your Slack Incoming Webhook or Microsoft Teams webhook |
+| `YOUR_EMAIL_API_URL` | SendGrid, Postmark, Resend, or replace with n8n's **Gmail** / **Outlook** node |
+| `YOUR_CRM_API_URL` | HubSpot, Salesforce, Pipedrive, or Zoho CRM |
+| `YOUR_ACCOUNTING_API_URL` | QuickBooks, Xero, Zoho Books, or Google Sheets |
+| `YOUR_HELPDESK_API_URL` | Zendesk, Intercom, Freshdesk, or Jira Service Management |
+| `YOUR_PM_TASKS_WEBHOOK_URL` | Linear, Jira, Asana, ClickUp, or Notion |
 
----
+## 2. Choose Your AI Model
 
-## 2. Swapping the AI / LLM Provider
-
-- Templates `11`–`20` use `chainLlm` nodes where you can attach **any** Chat Model sub-node (OpenAI, Anthropic Claude, Google Gemini, Azure OpenAI, or Ollama for on-premise air-gapped environments).
-- Templates `21`–`25` come pre-wired with **Google Gemini Chat Model** (`models/gemini-2.5-flash`). You can switch the model name to `models/gemini-2.5-pro` for complex reasoning tasks (e.g., legal or code review).
-
----
-
-## 3. Adapting Prompts to Company Policies
-
-Every AI node contains a clear system/user prompt. Customize it to reflect your organization:
-- Add your **brand voice** and tone guidelines (support & marketing templates).
-- Add your **chart of accounts** or **cost centers** (invoice & receipt templates).
-- Add your **legal playbook** and **acceptable liability thresholds** (contract reviewer template).
-- Add your **ICP (Ideal Customer Profile)** scoring rubric (B2B sales enrichment template).
+- **Templates `11`–`20`**: Attach any Chat Model sub-node (OpenAI, Google Gemini, Anthropic Claude, or Ollama) to the `chainLlm` node.
+- **Templates `21`–`25`**: Already wired to **Google Gemini Chat Model** (`models/gemini-2.5-flash`). You only need to add your Google Gemini API key.
