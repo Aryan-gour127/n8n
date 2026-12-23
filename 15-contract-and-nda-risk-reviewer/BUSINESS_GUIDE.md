@@ -1,23 +1,21 @@
-# Business Adoption Guide — 15: Contract & NDA Risk Reviewer
+# Business Guide — 15: Contract & NDA Risk Reviewer
 
-## Who Should Use This
-- **Deal-Desk & Procurement Teams** pre-screening vendor MSAs and NDAs
-- **Legal Ops & General Counsel** accelerating first-pass redline triage
-- **Founders & Agencies** reviewing client service agreements
+## Best For
+Legal, procurement, and deal-desk teams pre-screening NDAs and vendor contracts.
 
-## Sample Input Payload (`POST /webhook/contract-risk-review`)
+## How It Works
+1. **Webhook** receives `POST /webhook/contract-risk-review` with `body.contract_text`.
+2. **AI Contract Risk Analyzer** extracts `risk_level`, `counterparty`, `governing_law`, `auto_renewal`, `liability_cap`, `red_flags`, and `redline_suggestions`.
+3. **Slack Legal Alert** posts the risk level and counterparty to Slack, and **Response** returns the full JSON report.
+
+## Quick Setup
+1. Attach your Chat Model credential to **AI Contract Risk Analyzer**.
+2. Replace `YOUR_SLACK_WEBHOOK_URL` in **Slack Legal Alert**.
+3. Update the prompt in **AI Contract Risk Analyzer** with your company's liability and governing-law rules.
+
+## Test Payload
 ```json
 {
-  "counterparty": "GlobalTech Corp",
-  "contract_text": "This Agreement shall automatically renew for successive 12-month terms unless notice is given 90 days prior. Vendor liability shall be uncapped for all claims..."
+  "contract_text": "This Agreement with GlobalTech Corp auto-renews for 12 months unless 90 days notice is given. Vendor liability is uncapped."
 }
 ```
-
-## Configuration for Your Organization
-1. **Legal Playbook**: Update the `AI Contract Risk Analyzer` prompt with your company's approved governing law, liability cap (e.g., 12 months of fees), and auto-renewal policy.
-2. **PDF Intake**: Optionally prepend an `Extract from File` (PDF) node if uploading raw contract PDFs.
-3. **Slack Escalation**: Point `Slack Legal Alert` to `#legal-review` or `#deal-desk`.
-
-## Governance & Controls
-- **Zero Data Retention**: Use an enterprise LLM endpoint with zero-data-retention guarantees for confidential contracts.
-- **Human Sign-Off**: Treat AI output as a triage aid; final approval must come from qualified legal counsel.
