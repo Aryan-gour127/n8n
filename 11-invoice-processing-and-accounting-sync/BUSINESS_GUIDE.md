@@ -1,24 +1,25 @@
-# Business Adoption Guide — 11: Invoice Processing & Accounting Sync
+# Business Guide — 11: Invoice Processing & Accounting Sync
 
-## Who Should Use This
-- **SMBs & Startups** automating AP (Accounts Payable) intake
-- **Accounting Firms & Bookkeepers** processing multi-client vendor bills
-- **Operations Teams** enforcing spend approval thresholds
+## Best For
+Finance teams, bookkeepers, and SMBs automating vendor bill intake.
 
-## Sample Input Payload (`POST /webhook/invoice-intake`)
+## How It Works
+1. **Webhook** receives `POST /webhook/invoice-intake`.
+2. **AI Invoice Extractor** extracts `vendor_name`, `invoice_number`, `invoice_date`, `due_date`, `currency`, `subtotal`, `tax_amount`, `total_amount`, and `line_items`.
+3. **High Value Check** checks if `total_amount > 1000`:
+   - **True**: Sends **Slack Approval Alert** → **Response**.
+   - **False**: Sends data to **Sync to Accounting** → **Response**.
+
+## Quick Setup
+1. Attach your Chat Model credential to **AI Invoice Extractor**.
+2. Replace `YOUR_SLACK_WEBHOOK_URL` in **Slack Approval Alert**.
+3. Replace `YOUR_ACCOUNTING_API_URL` in **Sync to Accounting**.
+4. Adjust `1000` in **High Value Check** to match your approval limit.
+
+## Test Payload
 ```json
 {
-  "vendor_name": "Acme Cloud Hosting",
-  "invoice_text": "Invoice #INV-2026-0412 | Date: 2026-12-01 | Due: 2026-12-31 | Cloud Hosting: $1,250.00 | Tax: $100.00 | Total: $1,350.00"
+  "vendor_name": "Acme Cloud",
+  "invoice_text": "Invoice #INV-104 | Date: 2026-12-01 | Due: 2026-12-31 | Hosting: $1,250 | Tax: $100 | Total: $1,350"
 }
 ```
-
-## Configuration for Your Organization
-1. **LLM Node**: Attach your organization's OpenAI, Anthropic, or Gemini Chat Model to `AI Invoice Extractor`.
-2. **Approval Threshold**: In `High Value Check`, adjust `1000` to match your company's PO/approval policy (e.g., `$500` or `$5,000`).
-3. **ERP Integration**: Point `Sync to Accounting` to QuickBooks Online, Xero, NetSuite, or an internal Google Sheet/database.
-4. **Slack Approvals**: Replace `YOUR_SLACK_WEBHOOK_URL` with your `#finance-approvals` webhook.
-
-## Governance & Controls
-- Keep human approval enabled for invoices above your threshold or from first-time vendors.
-- Store raw PDFs in immutable cloud storage (S3/Google Drive) for tax audit compliance.
