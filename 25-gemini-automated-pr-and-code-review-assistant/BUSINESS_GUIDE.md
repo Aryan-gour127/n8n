@@ -1,11 +1,20 @@
-# Business Adoption Guide — 25: Gemini Automated PR & Code Review Assistant
+# Business Guide — 25: Gemini Automated PR & Code Review Assistant
 
-## Who Should Use This
-- **Engineering Teams & Startups** accelerating first-pass Pull Request reviews
-- **Security & Platform Teams** flagging risky patterns before human review
-- **Software Consultancies** enforcing consistent code quality across client repos
+## Best For
+Engineering teams automating first-pass Pull Request reviews for bugs and security risks.
 
-## Sample Input Payload (`POST /webhook/gemini-pr-review`)
+## How It Works
+1. **Webhook** receives `POST /webhook/gemini-pr-review` with `body.repo`, `body.pr_number`, and `body.diff`.
+2. **Gemini PR Reviewer** (powered by **Google Gemini Chat Model**, `models/gemini-2.5-flash`) returns `risk_level`, `review_summary`, `security_findings`, `bug_risks`, and `suggestions`.
+3. **Post GitHub PR Comment** posts the summary comment to GitHub (`repos/{repo}/issues/{pr_number}/comments`).
+4. **Slack Engineering Alert** notifies your engineering channel.
+
+## Quick Setup
+1. Add your Google Gemini API key to **Google Gemini Chat Model**.
+2. Replace `YOUR_GITHUB_TOKEN` in **Post GitHub PR Comment**.
+3. Replace `YOUR_SLACK_WEBHOOK_URL` in **Slack Engineering Alert**.
+
+## Test Payload
 ```json
 {
   "repo": "your-org/your-service",
@@ -13,12 +22,3 @@
   "diff": "diff --git a/auth.py b/auth.py\n+token = request.args.get('token')\n+eval(token)"
 }
 ```
-
-## Configuration for Your Organization
-1. **Gemini Credential**: Attach your Google Gemini API key to `Google Gemini Chat Model` (consider `models/gemini-2.5-pro` for large/complex diffs).
-2. **GitHub Auth**: Replace `YOUR_GITHUB_TOKEN` in `Post GitHub PR Comment` with a fine-grained PAT or GitHub App installation token stored in n8n Credentials.
-3. **Coding Standards**: Customize the `Gemini PR Reviewer` prompt with your team's language-specific style and security rules.
-
-## Governance & Controls
-- Require at least one human maintainer approval for merges; treat Gemini reviews as advisory.
-- Exclude lockfiles and binary diffs before sending payloads to the LLM.
