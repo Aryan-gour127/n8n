@@ -1,25 +1,26 @@
-# Business Adoption Guide — 12: Customer Support Ticket Triage & Routing
+# Business Guide — 12: Customer Support Ticket Triage & Routing
 
-## Who Should Use This
-- **SaaS & E-Commerce Support Teams** reducing first-response SLA
-- **Managed Service Providers (MSPs)** routing urgent P1 incidents
-- **Customer Experience (CX) Ops** tracking ticket sentiment trends
+## Best For
+Support and CX teams routing incoming tickets and drafting first responses.
 
-## Sample Input Payload (`POST /webhook/support-ticket-triage`)
+## How It Works
+1. **Webhook** receives `POST /webhook/support-ticket-triage`.
+2. **AI Ticket Triage** classifies `category`, `priority` (`P1`–`P4`), `sentiment`, `summary`, and `suggested_reply`.
+3. **Urgent Priority Check** checks if `priority == "P1"`:
+   - **True**: Sends **Slack Escalation** → **Update Helpdesk** → **Response**.
+   - **False**: Goes directly to **Update Helpdesk** → **Response**.
+
+## Quick Setup
+1. Attach your Chat Model credential to **AI Ticket Triage**.
+2. Replace `YOUR_SLACK_WEBHOOK_URL` in **Slack Escalation**.
+3. Replace `YOUR_HELPDESK_API_URL` in **Update Helpdesk**.
+
+## Test Payload
 ```json
 {
   "ticket_id": "TCK-8841",
-  "customer_email": "buyer@enterprise.com",
-  "subject": "Production checkout returning 500 error",
-  "message": "Our entire team is blocked from completing checkout since 09:00 UTC."
+  "customer_email": "buyer@company.com",
+  "subject": "Checkout returning 500 error",
+  "message": "Customers cannot complete checkout since 09:00 UTC."
 }
 ```
-
-## Configuration for Your Organization
-1. **Categories & SLAs**: Edit the prompt in `AI Ticket Triage` to match your exact support queues (e.g., `billing`, `api`, `enterprise-onboarding`).
-2. **Escalation Rules**: In `Urgent Priority Check`, expand conditions if you also want to escalate `negative` sentiment VIP accounts.
-3. **Helpdesk Sync**: Replace `YOUR_HELPDESK_API_URL` with Zendesk, Intercom, Freshdesk, or Jira Service Management.
-
-## Governance & Controls
-- Use `suggested_reply` as an **agent draft** rather than auto-sending until QA accuracy exceeds 95%.
-- Strip payment card numbers or sensitive credentials before LLM processing.
