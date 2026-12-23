@@ -1,27 +1,26 @@
-# Business Adoption Guide — 19: E-Commerce Abandoned Cart Recovery
+# Business Guide — 19: E-Commerce Abandoned Cart Recovery
 
-## Who Should Use This
-- **Online Retailers & Shopify/WooCommerce Stores** recovering lost checkout revenue
-- **Digital Product & Course Creators** converting hesitant buyers
-- **Growth Marketing Teams** testing dynamic VIP incentive tiers
+## Best For
+Online stores recovering abandoned checkouts with tiered offers.
 
-## Sample Input Payload (`POST /webhook/abandoned-cart`)
+## How It Works
+1. **Webhook** receives `POST /webhook/abandoned-cart` (`customer_email`, `cart_total`, `items`).
+2. **High Value Cart Check** checks if `cart_total > 100`:
+   - **True**: **Assign VIP Offer** sets `offer_tier = "VIP_10_PERCENT_OFF"`.
+   - **False**: **Assign Standard Reminder** sets `offer_tier = "STANDARD_REMINDER"`.
+3. **AI Recovery Copywriter** writes `subject` and `body`.
+4. **Send Recovery Email** sends the email, and **Log Recovery Event** logs it to analytics.
+
+## Quick Setup
+1. Attach your Chat Model credential to **AI Recovery Copywriter**.
+2. Replace `YOUR_EMAIL_API_URL` and `YOUR_ANALYTICS_WEBHOOK_URL`.
+3. Adjust `100` in **High Value Cart Check** to match your store's VIP cart threshold.
+
+## Test Payload
 ```json
 {
   "customer_email": "shopper@example.com",
   "cart_total": 145.00,
-  "items": [
-    { "name": "Mechanical Keyboard", "price": 145.00 }
-  ],
-  "checkout_url": "https://store.example.com/checkout/abc123"
+  "items": [{ "name": "Mechanical Keyboard", "price": 145.00 }]
 }
 ```
-
-## Configuration for Your Organization
-1. **Discount Threshold**: Adjust `100` in `High Value Cart Check` to match your Average Order Value (AOV) and margin targets.
-2. **Offer Codes**: Update `VIP_10_PERCENT_OFF` to your actual active coupon code or dynamically generate single-use codes via Shopify API.
-3. **Timing**: Add a **Wait** node (e.g., 1–2 hours) before sending so you don't email customers who are still completing payment.
-
-## Governance & Controls
-- Exclude customers who already completed purchase between cart abandonment and email dispatch.
-- Include unsubscribe links and honor marketing consent flags.
