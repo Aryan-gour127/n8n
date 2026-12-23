@@ -1,16 +1,15 @@
-# Business Adoption Guide — 20: Executive KPI & Revenue Digest
+# Business Guide — 20: Executive KPI & Revenue Digest
 
-## Who Should Use This
-- **Founders, CEOs & CFOs** receiving automated Monday morning revenue briefings
-- **RevOps & Finance Teams** consolidating billing + CRM pipeline metrics
-- **Non-Profit & Agency Directors** tracking weekly donations or retainer pipeline
+## Best For
+Founders, CFOs, and RevOps teams sending weekly revenue and pipeline summaries to leadership.
 
-## Configuration for Your Organization
-1. **Billing Data**: Point `Fetch Revenue KPIs` to Stripe, Chargebee, Paddle, or your internal BI API.
-2. **CRM Pipeline**: Point `Fetch CRM Pipeline` to HubSpot, Salesforce, or Pipedrive deals endpoint.
-3. **Distribution**: Replace `YOUR_SLACK_WEBHOOK_URL` (`#leadership`) and `YOUR_LEADERSHIP_EMAIL`.
-4. **Schedule**: Configure `Schedule Trigger` to run every Monday at `08:00` in your headquarters timezone.
+## How It Works
+1. **Schedule Trigger** runs every week (`weeksInterval: 1`).
+2. **Fetch Revenue KPIs** and **Fetch CRM Pipeline** pull data in parallel and combine in **Merge Metrics**.
+3. **AI Executive Briefing** produces `headline`, `key_wins`, `risks_or_anomalies`, and `recommended_actions`.
+4. **Slack Leadership Digest** and **Email Stakeholders** deliver the briefing.
 
-## Governance & Controls
-- Use read-only API keys for billing and CRM endpoints.
-- Restrict `#leadership` Slack channel membership if revenue figures are confidential.
+## Quick Setup
+1. Replace `YOUR_BILLING_KPI_API_URL` and `YOUR_CRM_PIPELINE_API_URL` (use read-only API keys).
+2. Attach your Chat Model credential to **AI Executive Briefing**.
+3. Replace `YOUR_SLACK_WEBHOOK_URL`, `YOUR_EMAIL_API_URL`, and `YOUR_LEADERSHIP_EMAIL`.
