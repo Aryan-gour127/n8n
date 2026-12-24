@@ -1,0 +1,181 @@
+{
+  "name": "28 - OpenAI Blog-to-Explainer Video Pipeline",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "openai-blog-to-video",
+        "responseMode": "lastNode"
+      },
+      "id": "280000000001",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "model": "gpt-4o-mini",
+        "options": {
+          "temperature": 0.4
+        }
+      },
+      "id": "280000000002",
+      "name": "OpenAI Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1,
+      "position": [
+        260,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "Turn this blog article into a 60-second explainer video plan. Return valid JSON with: video_title, narration_script, key_takeaways (array), and slide_sections (array of {slide_title, bullet_points, visual_hint}). Stick strictly to facts in the article.\n\nTitle: {{$json.body.article_title || 'Article'}}\nText: {{$json.body.article_text || $json.body}}"
+      },
+      "id": "280000000003",
+      "name": "OpenAI Explainer Scriptwriter",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1,
+      "position": [
+        260,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/audio/speech",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer YOUR_OPENAI_API_KEY"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { \"model\": \"tts-1-hd\", \"voice\": \"nova\", \"input\": $json.narration_script || \"Explainer script ready.\" } }}"
+      },
+      "id": "280000000004",
+      "name": "OpenAI HD Voiceover",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [
+        540,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "YOUR_VIDEO_RENDER_WEBHOOK_URL",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { \"explainer_plan\": $('OpenAI Explainer Scriptwriter').item.json, \"voice\": \"nova\" } }}"
+      },
+      "id": "280000000005",
+      "name": "Render Explainer Video",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [
+        800,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "YOUR_CMS_WEBHOOK_URL",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { \"event\": \"explainer_video_queued\", \"video_title\": $('OpenAI Explainer Scriptwriter').item.json.video_title } }}"
+      },
+      "id": "280000000006",
+      "name": "Log to CMS",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [
+        1060,
+        0
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "OpenAI Explainer Scriptwriter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "OpenAI Explainer Scriptwriter",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Explainer Scriptwriter": {
+      "main": [
+        [
+          {
+            "node": "OpenAI HD Voiceover",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI HD Voiceover": {
+      "main": [
+        [
+          {
+            "node": "Render Explainer Video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Render Explainer Video": {
+      "main": [
+        [
+          {
+            "node": "Log to CMS",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "openai-video-template-v1",
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": [
+    "openai",
+    "video",
+    "content"
+  ]
+}
