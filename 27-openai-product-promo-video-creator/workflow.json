@@ -1,0 +1,181 @@
+{
+  "name": "27 - OpenAI Product Promo Video Creator",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "openai-promo-video",
+        "responseMode": "lastNode"
+      },
+      "id": "270000000001",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "model": "gpt-4o-mini",
+        "options": {
+          "temperature": 0.6
+        }
+      },
+      "id": "270000000002",
+      "name": "OpenAI Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1,
+      "position": [
+        260,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "Create a 30-second product promo video storyboard. Return valid JSON with: headline, voiceover_script, hero_image_prompt, storyboard_frames (array of {second_range, visual, text_overlay}), and cta_overlay.\n\nProduct: {{$json.body.product_name}}\nFeatures: {{JSON.stringify($json.body.features || [])}}\nAudience: {{$json.body.target_audience || 'Professionals'}}\nCTA: {{$json.body.cta || 'Learn more'}}"
+      },
+      "id": "270000000003",
+      "name": "OpenAI Ad Storyboarder",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1,
+      "position": [
+        260,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/images/generations",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer YOUR_OPENAI_API_KEY"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { \"model\": \"dall-e-3\", \"prompt\": $json.hero_image_prompt || \"Clean commercial studio product shot\", \"size\": \"1024x1024\", \"n\": 1 } }}"
+      },
+      "id": "270000000004",
+      "name": "OpenAI Hero Image Generator",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [
+        540,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "YOUR_VIDEO_RENDER_WEBHOOK_URL",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { \"storyboard\": $('OpenAI Ad Storyboarder').item.json, \"hero_image_url\": $json.data?.[0]?.url } }}"
+      },
+      "id": "270000000005",
+      "name": "Assemble Promo Video",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [
+        800,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "YOUR_SLACK_WEBHOOK_URL",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { \"text\": \"Promo video render started for \" + ($('Webhook').item.json.body.product_name || \"Product\") } }}"
+      },
+      "id": "270000000006",
+      "name": "Slack Marketing Alert",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [
+        1060,
+        0
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "OpenAI Ad Storyboarder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "OpenAI Ad Storyboarder",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Ad Storyboarder": {
+      "main": [
+        [
+          {
+            "node": "OpenAI Hero Image Generator",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Hero Image Generator": {
+      "main": [
+        [
+          {
+            "node": "Assemble Promo Video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Assemble Promo Video": {
+      "main": [
+        [
+          {
+            "node": "Slack Marketing Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "openai-video-template-v1",
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": [
+    "openai",
+    "video",
+    "ecommerce"
+  ]
+}
